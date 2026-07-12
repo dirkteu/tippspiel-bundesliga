@@ -43,7 +43,10 @@ CREATE TABLE IF NOT EXISTS public.matches (
     flag_1 TEXT,                                -- Logo-Pfad ("/logos/….png") oder Emoji
     flag_2 TEXT,
     match_date TIMESTAMPTZ NOT NULL,
-    locked_at TIMESTAMPTZ GENERATED ALWAYS AS (match_date - interval '5 minutes') STORED,
+    -- Kein GENERATED-Ausdruck: timestamptz - interval ist in Postgres nicht
+    -- IMMUTABLE (42P17). Stattdessen setzt der Trigger set_locked_at die
+    -- Sperrzeit bei INSERT/UPDATE (gleiches Muster wie im WM-Prod).
+    locked_at TIMESTAMPTZ,
     result_1 INT,
     result_2 INT,
     stadium TEXT,
@@ -105,6 +108,19 @@ ON CONFLICT (id) DO NOTHING;
 -- =====================================================================
 -- FUNKTIONEN + TRIGGER (gefixte Versionen)
 -- =====================================================================
+
+-- ---------- locked_at pflegen (Ersatz für Generated Column) ----------
+CREATE OR REPLACE FUNCTION public.set_locked_at() RETURNS TRIGGER AS $$
+BEGIN
+  NEW.locked_at := NEW.match_date - interval '5 minutes';
+  RETURN NEW;
+END;
+$$ LANGUAGE plpgsql SET search_path = '';
+
+DROP TRIGGER IF EXISTS trg_set_locked_at ON public.matches;
+CREATE TRIGGER trg_set_locked_at
+  BEFORE INSERT OR UPDATE OF match_date ON public.matches
+  FOR EACH ROW EXECUTE FUNCTION public.set_locked_at();
 
 -- ---------- Punkte 4-3-2-0 ----------
 CREATE OR REPLACE FUNCTION public.calc_points(tip1 INT, tip2 INT, res1 INT, res2 INT)
