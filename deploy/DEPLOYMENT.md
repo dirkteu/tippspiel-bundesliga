@@ -16,7 +16,7 @@ proxied über das geteilte Docker-Netz `shared-web` auf den Buli-Container.
 
 ```bash
 # Repo klonen
-cd /opt && git clone https://github.com/dirkteu/tippspiel-bundesliga.git && cd buli-tipp
+cd /opt && git clone https://github.com/dirkteu/tippspiel-bundesliga.git buli-tipp && cd buli-tipp
 cp .env.example .env && nano .env   # neue Supabase-Keys + ADMIN_PASSWORD
 
 # Geteiltes Docker-Netz anlegen
