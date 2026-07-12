@@ -24,7 +24,7 @@ export const BULI_TEAMS: BuliTeam[] = [
   { name: "Augsburg",     flag: "/logos/fc-augsburg.png",              openLigaName: "FC Augsburg",              openLigaId: 95 },
   { name: "Bayern",       flag: "/logos/fc-bayern-muenchen.svg",       openLigaName: "FC Bayern München",        openLigaId: 40 },
   { name: "Bremen",       flag: "/logos/sv-werder-bremen.svg",         openLigaName: "SV Werder Bremen",         openLigaId: 134 },
-  { name: "Dortmund",     flag: "/logos/borussia-dortmund.svg",        openLigaName: "Borussia Dortmund",        openLigaId: 7 },
+  { name: "Dortmund",     flag: "/logos/borussia-dortmund.png",        openLigaName: "Borussia Dortmund",        openLigaId: 7 },
   { name: "Elversberg",   flag: "/logos/sv-07-elversberg.png",         openLigaName: "SV 07 Elversberg",         openLigaId: 198 },
   { name: "Frankfurt",    flag: "/logos/eintracht-frankfurt.png",      openLigaName: "Eintracht Frankfurt",      openLigaId: 91 },
   { name: "Freiburg",     flag: "/logos/sc-freiburg.png",              openLigaName: "SC Freiburg",              openLigaId: 112 },
