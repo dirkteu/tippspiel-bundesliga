@@ -1,0 +1,25 @@
+# Buli-Tipp — läuft auf derselben Hetzner-VM wie secret-squad (tipp.dirkteu.de).
+# Kein eigener nginx/certbot: der bestehende nginx des secret-squad-Stacks
+# terminiert TLS für buli.dirkteu.de und proxied über das geteilte externe
+# Docker-Netz "shared-web" auf diesen web-Container (Alias buli-web).
+#
+# Einmalig auf der VM:  docker network create shared-web
+# (und secret-squad-nginx dem Netz hinzufügen — siehe deploy/DEPLOYMENT.md)
+services:
+  web:
+    build:
+      context: .
+      target: web
+    env_file: .env
+    restart: unless-stopped
+    expose:
+      - "3000"
+    networks:
+      default: {}
+      shared-web:
+        aliases:
+          - buli-web
+
+networks:
+  shared-web:
+    external: true
