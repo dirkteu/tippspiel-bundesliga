@@ -190,6 +190,13 @@ DECLARE
   v_lock_at TIMESTAMPTZ;
   v_champion TEXT;
 BEGIN
+  -- Recalc-Ausnahme ZUERST (Lehre aus WM-0114): Wenn champion_team
+  -- unverändert bleibt, ist es die automatische Neu-Wertung nach dem
+  -- Setzen von official_champion — die muss auch nach der Sperre laufen.
+  IF TG_OP = 'UPDATE' AND NEW.champion_team IS NOT DISTINCT FROM OLD.champion_team THEN
+    RETURN NEW;
+  END IF;
+
   SELECT champion_lock_at INTO v_lock_at
     FROM public.tournament_config WHERE id = 1;
   IF v_lock_at IS NULL THEN
@@ -242,6 +249,15 @@ DECLARE
   v_relegated TEXT[];
   v_pts INT;
 BEGIN
+  -- Recalc-Ausnahme ZUERST (Lehre aus WM-0114): unveränderte Teams =
+  -- reine Punkte-Neuwertung nach Setzen von official_relegated.
+  IF TG_OP = 'UPDATE'
+     AND NEW.team_1 IS NOT DISTINCT FROM OLD.team_1
+     AND NEW.team_2 IS NOT DISTINCT FROM OLD.team_2
+     AND NEW.team_3 IS NOT DISTINCT FROM OLD.team_3 THEN
+    RETURN NEW;
+  END IF;
+
   SELECT champion_lock_at, official_relegated INTO v_lock_at, v_relegated
     FROM public.tournament_config WHERE id = 1;
   IF v_lock_at IS NULL THEN
